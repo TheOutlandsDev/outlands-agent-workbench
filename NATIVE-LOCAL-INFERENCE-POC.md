@@ -1,0 +1,63 @@
+# Native Desktop local inference — proof-of-concept log
+
+**Checkpoint: December 28, 2026 (UTC).** Independent Outlands lab experiment, companion to the Agent Workbench. This document describes a separate prototype; it is not a feature of the existing Workbench browser runtime or an official OpenAI integration. Deployment on a new cluster is not yet qualified.
+
+## Goal
+
+Use a private, authenticated model gateway so an operator can deliberately choose local inference without replacing the normal Codex sign-in or losing existing conversations.
+
+Two distinct modes are the target:
+
+1. In an existing native GPT conversation, an explicitly selected local-inference tool or skill submits a bounded task to the local gateway and returns the result to the conversation. The directing GPT turns still consume their normal usage.
+2. In a separate native Desktop conversation, the operator explicitly selects a configured local provider and uses the local model without a hosted inference request. This is not an automatic fallback, a way to circumvent platform safeguards, or a claim that local models have feature or quality parity with hosted models.
+
+```text
+Native Codex Desktop
+  ├─ Existing GPT conversation → explicit local task tool
+  └─ Explicit separate local-provider conversation
+                   │
+          authenticated private ingress
+                   │
+        capacity / model-aware admission
+                   │
+     ┌─────────────┴─────────────┐
+     │                           │
+ GPU worker A                GPU worker B
+ local model runner          local model runner
+ isolated request slot       isolated request slot
+```
+
+Workers independently schedule requests. Do not treat GPU memory on different hosts as one shared VRAM pool. Keep the normal hosted provider as the default and refuse a busy, unavailable or incompatible worker; never silently resubmit a request to a paid provider.
+
+## Evidence so far
+
+| Date (UTC) | Verified or observed | Limit |
+| --- | --- | --- |
+| Dec 28 | Private gateway returned an authenticated model catalog over strict HTTPS; anonymous access was denied. The normal Desktop sign-in remained in place. | No general authentication or multi-tenant security claim. |
+| Dec 28 | Two separate native app-server clients each returned a synthetic read-only tool marker and same-thread follow-up. | Isolated tool contract only, not unrestricted tool compatibility. |
+| Dec 28 | On two Desktop clients, the process-local explicit provider launcher completed a local text task and saved it to native chat history. | Fresh text-only conversations; no global model picker change or existing conversation provider switch. |
+| Dec 28 | An initial request exceeded the experimental gateway's request limit because of tool-schema overhead. A process-local pilot preset reduced the captured size enough to pass the filter; the ordinary configuration was preserved. | Does not qualify every Apps, plugin or MCP schema. A separate earlier gateway error was not explained. |
+| Dec 28 | Offline two-worker selection and Kubernetes zero-replica pilot fixtures exercised safe config, bounded busy handling and an isolated synthetic native history. | Multi-worker live inference, GPU allocation, failover, and an in-place tool route from an existing GPT conversation are not accepted yet. |
+| Dec 28 | Owner-side preflight exposed a real deployment difference: the worker agent and embedded containerd can use the same versioned executable. A GPU was also excluded by the device plugin following a driver-class event. | Root cause is not assumed; preserve the existing workload and correct the read-only preflight before activation. |
+
+A separate explicitly authorized synthetic API patch-draft experiment demonstrated that a proposed patch could pass `git apply --check` without being applied. That API experiment is not the local inference path, and is deliberately kept distinct from it.
+
+## Portable POC acceptance plan
+
+The following is a reproducible **test plan**, not a copy of the private host installer. Use invented prompts, isolated workspaces and an operator-owned test model.
+
+- Establish the model catalog through authenticated private transport; verify an anonymous request is denied. Check exact model availability, request and output budgets, busy and unavailable behavior.
+- Start a dedicated test worker at zero replicas; verify the admission manifest and exact asset digests offline, and use a server dry-run before any managed deployment. Confirm actual available accelerators, memory and storage rather than trusting advertising alone.
+- On a single verified GPU, run just one local synthetic request: `Reply exactly with LOCAL-POC-OK.` Correlate its marker, the exact worker/model and observed device residency. A metadata-only check does not establish actual acceleration.
+- In a synthetic native Desktop chat, verify the explicit local provider returns the marker and saves a conversation. Separately, qualify a read-only tool call and follow-up against the same route with scoped inputs. Prove no charged fallback.
+- For the existing GPT conversation mode, prove a deliberately selected local tool returns a bounded invented result to a synthetic native conversation; verify original hosted model and history are unchanged. A local tool does not make the coordinating hosted turn free.
+- Repeat individually on a second verified worker. Use an offline fake busy response first; only when headroom and isolation are proved, measure independent concurrent requests and routing to an eligible idle worker before submission. Do not auto-replay failed requests.
+- Record which checks were observed, which were not run, asset and fixture revisions, response class, observed device allocation and cleanup. Stop only the test workload and verify original services were preserved.
+
+The public record includes architecture, sanitized observations, and planned acceptance gates. Site addresses, credentials, real prompts, private source, raw logs, device identifiers and host deployment bundles are not published. Future public source examples will use synthetic fixtures and generic configuration. The current experiment has **not** demonstrated an unrestricted agent, a production cluster, transfer of hosted usage allowance to a different provider, or a safe automatic fallback.
+
+## Technical references
+
+- [Codex App Server](https://learn.chatgpt.com/docs/app-server#threads) — the stored provider is meaningful; a history fork is a distinct new conversation. Existing GPT conversations must not be changed to a different provider in place.
+- [Kubernetes device plugins](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/) — distinguish capacity, allocatable resources and actual hardware assignment.
+- [Kubernetes local volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) — verify node-local storage geometry and ownership before running workloads.
