@@ -5,6 +5,8 @@ configured project and local model, follow the plan and checks, inspect the diff
 then review and download a patch. The agent edits a private copy; it never applies
 the patch to your project.
 
+Separate lab experiment: [Native Desktop local inference POC and validation plan](NATIVE-LOCAL-INFERENCE-POC.md). This is a staged companion design, not a feature of this browser Workbench.
+
 Version 0.31 adds **Bounded Preflight Deadlines** to the optional model-enabled
 launcher check. One owned Python child runs the existing bounded metadata query;
 the parent supervises a single **ten-second work budget** across startup, both
