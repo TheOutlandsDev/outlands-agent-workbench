@@ -105,3 +105,7 @@ The public record includes architecture, sanitized observations, and planned acc
 - [Codex App Server](https://learn.chatgpt.com/docs/app-server#threads) — the stored provider is meaningful; a history fork is a distinct new conversation. Existing GPT conversations must not be changed to a different provider in place.
 - [Kubernetes device plugins](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/) — distinguish capacity, allocatable resources and actual hardware assignment.
 - [Kubernetes local volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) — verify node-local storage geometry and ownership before running workloads.
+
+## Collaborative portal direction (planned)
+
+A single cluster-hosted portal can unify the service catalog, health, developer work items, repository history, deployments and approved operational logs. Prefer self-hosted open-source observability (Prometheus, Grafana and Loki) with measured storage/retention limits. A permission-filtered search should never index private operator data into developer-visible results. Source-of-truth work items and code remain in their existing systems; the portal presents authorized links and source-backed snapshots. Use reviewable append-only change receipts instead of introducing a blockchain dependency. No live integration or role expansion is claimed; validate with synthetic role and stale-data controls first.
