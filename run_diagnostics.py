@@ -61,7 +61,11 @@ def summarize(task, result, events, state, backend, owned_active=False, hold_mat
             continue
         if kind == "response":
             if current in rows:
-                rows[current]["responded"] = True
+                row = rows[current]
+                if row["finished"]:
+                    note("INVALID_DIAGNOSTICS")
+                else:
+                    row["responded"] = True
             continue
         if kind not in ["request_started", "request_finished"]:
             continue
