@@ -1,0 +1,282 @@
+{
+  "schema": "demo.issue-pages/v1",
+  "fixture_only": true,
+  "pages": [
+    {
+      "repository": "demo/workspace",
+      "project": "hub",
+      "status": "ok",
+      "page_index": 1,
+      "page_count": 2,
+      "next_cursor": "demo-page-2",
+      "snapshot_id": "demo-snapshot-20260108",
+      "snapshot_at": "2026-01-08T00:00:00Z",
+      "items": [
+        {
+          "repository": "demo/workspace",
+          "project": "hub",
+          "number": 101,
+          "kind": "issue",
+          "title": "Blocked snapshot adapter",
+          "created_at": "2025-12-20T00:00:00Z",
+          "state": "open",
+          "closed_at": null,
+          "revision": "demo-r1",
+          "author": "demo-author",
+          "curation_complete": true,
+          "blocker": "dependency",
+          "proofs": [
+            {
+              "kind": "staged-candidate",
+              "scope": "offline",
+              "verified": true,
+              "result": "pass",
+              "revision": "demo-r1",
+              "producer": "demo-author",
+              "reviewer": null,
+              "at": "2026-01-06T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "repository": "demo/workspace",
+          "project": "hub",
+          "number": 102,
+          "kind": "issue",
+          "title": "Completed fictional navigation",
+          "created_at": "2026-01-01T00:00:00Z",
+          "state": "closed",
+          "closed_at": "2026-01-03T00:00:00Z",
+          "revision": "demo-r1",
+          "author": "demo-author",
+          "curation_complete": true,
+          "blocker": null,
+          "proofs": [
+            {
+              "kind": "staged-candidate",
+              "scope": "offline",
+              "verified": true,
+              "result": "pass",
+              "revision": "demo-r1",
+              "producer": "demo-author",
+              "reviewer": null,
+              "at": "2026-01-02T00:00:00Z"
+            },
+            {
+              "kind": "acceptance",
+              "scope": "offline",
+              "verified": true,
+              "result": "pass",
+              "revision": "demo-r1",
+              "producer": "demo-author",
+              "reviewer": "demo-independent-reviewer",
+              "at": "2026-01-06T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "repository": "demo/workspace",
+          "project": "hub",
+          "number": 103,
+          "kind": "issue",
+          "title": "Claimed accepted without evidence",
+          "created_at": "2026-01-07T23:59:00Z",
+          "state": "open",
+          "closed_at": null,
+          "revision": "demo-r1",
+          "author": "demo-author",
+          "curation_complete": true,
+          "blocker": null,
+          "proofs": [],
+          "labels": [
+            "accepted"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "demo/workspace",
+      "project": "hub",
+      "status": "ok",
+      "page_index": 2,
+      "page_count": 2,
+      "next_cursor": null,
+      "snapshot_id": "demo-snapshot-20260108",
+      "snapshot_at": "2026-01-08T00:00:00Z",
+      "items": [
+        {
+          "repository": "demo/workspace",
+          "project": "hub",
+          "number": 104,
+          "kind": "issue",
+          "title": "Opened exactly at end boundary",
+          "created_at": "2026-01-08T00:00:00Z",
+          "state": "open",
+          "closed_at": null,
+          "revision": "demo-r1",
+          "author": "demo-author",
+          "curation_complete": true,
+          "blocker": null,
+          "proofs": []
+        },
+        {
+          "repository": "demo/workspace",
+          "project": "hub",
+          "number": 105,
+          "kind": "pull_request",
+          "title": "Fictional pull request",
+          "created_at": "2026-01-02T00:00:00Z",
+          "state": "closed",
+          "closed_at": "2026-01-03T00:00:00Z",
+          "revision": "demo-r1",
+          "author": "demo-author",
+          "curation_complete": true,
+          "blocker": null,
+          "proofs": []
+        },
+        {
+          "repository": "demo/workspace",
+          "project": "hub",
+          "number": 106,
+          "kind": "issue",
+          "title": "Closed exactly at end boundary",
+          "created_at": "2026-01-02T00:00:00Z",
+          "state": "closed",
+          "closed_at": "2026-01-08T00:00:00Z",
+          "revision": "demo-r1",
+          "author": "demo-author",
+          "curation_complete": true,
+          "blocker": null,
+          "proofs": []
+        },
+        {
+          "repository": "demo/workspace",
+          "project": "hub",
+          "number": 107,
+          "kind": "issue",
+          "title": "Reopened historical backlog",
+          "created_at": "2025-12-25T00:00:00Z",
+          "state": "open",
+          "closed_at": null,
+          "revision": "demo-r1",
+          "author": "demo-author",
+          "curation_complete": true,
+          "blocker": null,
+          "proofs": []
+        },
+        {
+          "repository": "demo/workspace",
+          "project": "hub",
+          "number": 102,
+          "kind": "issue",
+          "title": "Completed fictional navigation",
+          "created_at": "2026-01-01T00:00:00Z",
+          "state": "closed",
+          "closed_at": "2026-01-03T00:00:00Z",
+          "revision": "demo-r1",
+          "author": "demo-author",
+          "curation_complete": true,
+          "blocker": null,
+          "proofs": [
+            {
+              "kind": "staged-candidate",
+              "scope": "offline",
+              "verified": true,
+              "result": "pass",
+              "revision": "demo-r1",
+              "producer": "demo-author",
+              "reviewer": null,
+              "at": "2026-01-02T00:00:00Z"
+            },
+            {
+              "kind": "acceptance",
+              "scope": "offline",
+              "verified": true,
+              "result": "pass",
+              "revision": "demo-r1",
+              "producer": "demo-author",
+              "reviewer": "demo-independent-reviewer",
+              "at": "2026-01-06T00:00:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "demo/workspace",
+      "project": "tools",
+      "status": "ok",
+      "page_index": 1,
+      "page_count": 1,
+      "next_cursor": null,
+      "snapshot_id": "demo-snapshot-20260108",
+      "snapshot_at": "2026-01-08T00:00:00Z",
+      "items": [
+        {
+          "repository": "demo/workspace",
+          "project": "tools",
+          "number": 201,
+          "kind": "issue",
+          "title": "Staged developer helper",
+          "created_at": "2026-01-04T00:00:00Z",
+          "state": "open",
+          "closed_at": null,
+          "revision": "demo-r1",
+          "author": "demo-author",
+          "curation_complete": true,
+          "blocker": null,
+          "proofs": [
+            {
+              "kind": "staged-candidate",
+              "scope": "offline",
+              "verified": true,
+              "result": "pass",
+              "revision": "demo-r1",
+              "producer": "demo-author",
+              "reviewer": null,
+              "at": "2026-01-06T00:00:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "demo/owner-lab",
+      "project": "private",
+      "status": "ok",
+      "page_index": 1,
+      "page_count": 1,
+      "next_cursor": null,
+      "snapshot_id": "demo-snapshot-20260108",
+      "snapshot_at": "2026-01-08T00:00:00Z",
+      "items": [
+        {
+          "repository": "demo/owner-lab",
+          "project": "private",
+          "number": 301,
+          "kind": "issue",
+          "title": "OWNER_ONLY_DEMO issue title",
+          "created_at": "2026-01-02T00:00:00Z",
+          "state": "closed",
+          "closed_at": "2026-01-05T00:00:00Z",
+          "revision": "demo-r1",
+          "author": "demo-author",
+          "curation_complete": true,
+          "blocker": null,
+          "proofs": [
+            {
+              "kind": "acceptance",
+              "scope": "runtime",
+              "verified": true,
+              "result": "pass",
+              "revision": "demo-r1",
+              "producer": "demo-author",
+              "reviewer": "demo-independent-reviewer",
+              "at": "2026-01-06T00:00:00Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
