@@ -1,0 +1,114 @@
+[
+  {
+    "id": "project-activity",
+    "name": "Project activity",
+    "group": "Shared development",
+    "description": "Fictional project delivery notes.",
+    "state": "unknown",
+    "sampled_at": null,
+    "evidence_class": "synthetic",
+    "href": "https://hub.example.invalid/projects/",
+    "roles": [
+      "viewer",
+      "developer",
+      "owner"
+    ]
+  },
+  {
+    "id": "developer-activity",
+    "name": "Developer activity",
+    "group": "Shared development",
+    "description": "Synthetic shared developer and project work.",
+    "state": "unknown",
+    "sampled_at": null,
+    "evidence_class": "synthetic",
+    "href": "https://hub.example.invalid/development/",
+    "roles": [
+      "viewer",
+      "developer",
+      "owner"
+    ]
+  },
+  {
+    "id": "sanitized-events",
+    "name": "Sanitized events",
+    "group": "Sanitized events",
+    "description": "Curated synthetic event summaries; no raw log data.",
+    "state": "stale",
+    "sampled_at": "2020-01-01T00:00:00Z",
+    "evidence_class": "synthetic",
+    "href": "https://hub.example.invalid/events/",
+    "roles": [
+      "viewer",
+      "developer",
+      "owner"
+    ]
+  },
+  {
+    "id": "grafana-status",
+    "name": "Grafana metrics status",
+    "group": "Monitoring",
+    "description": "Fictional metrics status; live connection absent.",
+    "state": "unknown",
+    "sampled_at": null,
+    "evidence_class": "synthetic",
+    "href": "https://metrics.example.invalid/status/",
+    "roles": [
+      "viewer",
+      "developer",
+      "owner"
+    ]
+  },
+  {
+    "id": "ai-costs",
+    "name": "AI costs",
+    "group": "Owner",
+    "description": "DEMO_OWNER_ONLY_COSTS: fictional owner-only data.",
+    "state": "unknown",
+    "sampled_at": null,
+    "evidence_class": "synthetic",
+    "href": "https://hub.example.invalid/owner/costs/",
+    "roles": [
+      "owner"
+    ]
+  },
+  {
+    "id": "owner-profile",
+    "name": "Owner profile",
+    "group": "Owner",
+    "description": "DEMO_OWNER_ONLY_PROFILE: fictional profile.",
+    "state": "unknown",
+    "sampled_at": null,
+    "evidence_class": "synthetic",
+    "href": "https://hub.example.invalid/owner/profile/",
+    "roles": [
+      "owner"
+    ]
+  },
+  {
+    "id": "admin-controls",
+    "name": "Admin controls",
+    "group": "Owner",
+    "description": "DEMO_OWNER_ONLY_ADMIN: fictional administrative view.",
+    "state": "unavailable",
+    "sampled_at": null,
+    "evidence_class": "synthetic",
+    "href": "https://hub.example.invalid/owner/admin/",
+    "roles": [
+      "owner"
+    ]
+  },
+  {
+    "id": "raw-log-archive",
+    "name": "Raw log archive",
+    "group": "Owner",
+    "description": "DEMO_OWNER_ONLY_RAW: placeholder only; no log content.",
+    "state": "unavailable",
+    "sampled_at": null,
+    "evidence_class": "synthetic",
+    "href": "https://hub.example.invalid/owner/logs/",
+    "roles": [
+      "owner"
+    ]
+  }
+]
