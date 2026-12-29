@@ -84,6 +84,8 @@ Converge independently hosted webapp backends into a cluster-managed architectur
 
 Migration acceptance proceeds one application at a time: inventory actual serving components and storage dependencies; establish role and source behavior; stage pinned manifests at zero replicas and validate admission; test isolated readiness, versioned projections and owner/viewer denial; then explicitly approve switching the existing route with a verified preimage and rollback. No app migration, real route switch, storage failover or HA is claimed yet. The cluster router and web interface are separate work lanes; a working local inference path is not contingent on rebuilding the webapps.
 
+**Service catalog and search.** Use the existing lab homepage as a single navigation surface for AI orchestration, cluster health, service status, game server links, storage and operations tools. Provide an internal search over approved service names, descriptions and tags rather than an unrestricted web proxy. Apply the current role before ranking, suggestions, counts, or results; owner-only metrics cannot enter viewer search data. Link only to reviewed registered destinations and show live status with source age or unavailable. The catalog and search are proposed, with future synthetic-fixture tests for role isolation, stale status, exact links and bounds; no new listener, live index or webapp migration has been deployed.
+
 ## Portable POC acceptance plan
 
 The following is a reproducible **test plan**, not a copy of the private host installer. Use invented prompts, isolated workspaces and an operator-owned test model.
