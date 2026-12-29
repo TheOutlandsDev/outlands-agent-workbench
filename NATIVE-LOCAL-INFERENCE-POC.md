@@ -11,21 +11,7 @@ Two distinct modes are the target:
 1. In an existing native GPT conversation, an explicitly selected local-inference tool or skill submits a bounded task to the local gateway and returns the result to the conversation. The directing GPT turns still consume their normal usage.
 2. In a separate native Desktop conversation, the operator explicitly selects a configured local provider and uses the local model without a hosted inference request. This is not an automatic fallback, a way to circumvent platform safeguards, or a claim that local models have feature or quality parity with hosted models.
 
-```text
-Native Codex Desktop
-  ├─ Existing GPT conversation → explicit local task tool
-  └─ Explicit separate local-provider conversation
-                   │
-          authenticated private ingress
-                   │
-        capacity / model-aware admission
-                   │
-     ┌─────────────┴─────────────┐
-     │                           │
- GPU worker A                GPU worker B
- local model runner          local model runner
- isolated request slot       isolated request slot
-```
+![Conceptual Desktop routes. A hosted conversation can explicitly call a local tool, and a fresh conversation can explicitly select a local provider. Both use private gateway admission to reach an eligible local worker.](docs/visuals/desktop-prototype-routes.png)
 
 Workers independently schedule requests. Do not treat GPU memory on different hosts as one shared VRAM pool. Keep the normal hosted provider as the default and refuse a busy, unavailable or incompatible worker; never silently resubmit a request to a paid provider.
 
