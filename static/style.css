@@ -228,6 +228,20 @@ input{font:inherit;width:100%;color:var(--text);background:#0d131c;border:1px so
   html { scroll-padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
   main { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
 
+  #goal[readonly] {
+    min-height: 16rem;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.55;
+  }
+  @supports (field-sizing: content) {
+    #goal[readonly] {
+      field-sizing: content;
+      width: auto;
+      min-height: 86px;
+    }
+  }
+
   .task-submit-actions {
     position: fixed;
     inset: auto 0 0;
