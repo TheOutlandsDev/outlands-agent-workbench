@@ -225,9 +225,17 @@ input{font:inherit;width:100%;color:var(--text);background:#0d131c;border:1px so
 .final-check-summary h4, .final-check-summary p { margin: 0; }
 .final-check-summary p { margin-top: 8px; }
 @media (max-width: 680px) {
+  html { scroll-padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  main { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+
   .task-submit-actions {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 4px;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1;
+    min-height: 60px;
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+    background: var(--panel);
+    border-top: 1px solid var(--line);
   }
+  .task-submit-actions #start { min-height: 44px; }
 }
