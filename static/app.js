@@ -2,6 +2,7 @@
 const token=document.querySelector('meta[name="workbench-token"]').content;
 const $=id=>document.getElementById(id);
 let configuration=null,selected=null,current=null,polling=false,busy=false,initialized=false,setupDraft=null;
+let submittedRunId=null;
 let contextRunId=null,contextSnapshot=null;
 let taskPresetBusy=false,taskPresetSequence=0,taskPresetSnapshot=null,taskPresetSelectedId="",taskPresetLoaded=null,taskPresetHistoryLocks=[],taskPresetPreview=null;
 let comparisonOpen=false,comparisonOpening=false,comparisonBusy=false,comparisonHistoryLoading=false,comparisonSequence=0,comparisonHistorySequence=0,comparisonLeftId="",comparisonRightId="",normalRefreshInFlight=Promise.resolve(),comparisonHistoryReady=false,comparisonOpeningCancel=null,comparisonOpenSequence=0;
@@ -180,7 +181,32 @@ function modelChanged() {
   setTaskPresetControls();
 }
 function setAdmission(reason){const blocked=Boolean(reason);if(blocked&&admissionReason!==reason)invalidateProjectRefresh();admissionReason=reason||null;$('admission').hidden=!blocked;$('admission').textContent=reason?(errors[reason]||reason.replaceAll('_',' ').toLowerCase()):'';for(const id of ['start','project','model','goal'])$(id).disabled=blocked||busy||projectRefreshBusy||taskPresetBusy||runHistoryBusy||(id==='start'&&!$('model').value);setProjectRefreshControls();setComparisonControls();}
-function renderHistory(rows){$('history-count').textContent=String(rows.length);if(!rows.length){$('history').replaceChildren(node('p','Your runs will appear here.','empty-small'));return;}$('history').replaceChildren(...rows.map(row=>{const b=node('button',undefined,'history-item'+(row.id===selected?' selected':''));b.append(node('strong',row.project_name),node('small',(friendly[row.state]||row.state)+' · '+row.id.slice(0,6)));b.addEventListener('click',()=>{invalidateBundle('Run selection changed. Close this panel and preview the selected accepted run.');selected=row.id;current=null;setBundleControls();refresh();});return b;}));}
+function renderHistory(rows){$('history-count').textContent=String(rows.length);if(!rows.length){$('history').replaceChildren(node('p','Your runs will appear here.','empty-small'));return;}$('history').replaceChildren(...rows.map(row=>{const b=node('button',undefined,'history-item'+(row.id===selected?' selected':''));b.append(node('strong',row.project_name),node('small',(friendly[row.state]||row.state)+' · '+row.id.slice(0,6)));b.addEventListener('click',()=>{invalidateBundle('Run selection changed. Close this panel and preview the selected accepted run.');selected=row.id;current=null;$('view-run').hidden=true;setBundleControls();refresh();});return b;}));}
+function renderFinalCheckSummary(run) {
+  const finalChecks = run.checks.filter(check => check.label.startsWith('Independent final checks · '));
+  const status = $('final-check-status');
+  const detail = $('final-check-detail');
+  const running = ['RUNNING', 'STOP_REQUESTED'].includes(run.state);
+  if (!finalChecks.length || run.pending_events) {
+    status.textContent = running ? 'Pending' : 'Not recorded';
+    status.className = 'state-pill';
+    detail.hidden = true;
+    return;
+  }
+
+  const passed = finalChecks.filter(check =>
+    check.exit_code === 0 && check.tests_ran > 0 &&
+    !check.timed_out && !check.output_limited && !check.infrastructure_error
+  ).length;
+  const tests = finalChecks.reduce((total, check) => total + (check.tests_ran || 0), 0);
+  const allPassed = passed === finalChecks.length;
+  status.textContent = allPassed ? 'PASS' : 'FAIL';
+  status.className = 'state-pill ' + (allPassed ? 'good' : 'bad');
+  const testCount = tests + (tests === 1 ? ' test run' : ' tests run');
+  detail.textContent = finalChecks.length === 1 ? testCount :
+    passed + ' of ' + finalChecks.length + ' checks passed · ' + testCount;
+  detail.hidden = false;
+}
 function renderRun(v){const changed=!current||current.id!==v.id;if(bundleRunKey(current)!==bundleRunKey(v))invalidateBundle('Run, review or result changed. Preview the accepted artifact again.');current=v;$('welcome').hidden=true;$('run-panel').hidden=false;$('run-project').textContent=v.project_name.toUpperCase();$('run-title').textContent='Task '+v.id.slice(0,8);$('run-meta').textContent=v.goal;$('run-state').textContent=friendly[v.state]||v.state;$('run-state').className='state-pill '+stateClass(v.state);$('stop').disabled=!['RUNNING','STOP_REQUESTED'].includes(v.state)||v.state==='STOP_REQUESTED';
   const scripted = v.backend === 'scripted-demo';
   const progress = v.turns + ' / ' + v.max_turns;
@@ -189,16 +215,42 @@ function renderRun(v){const changed=!current||current.id!==v.id;if(bundleRunKey(
   $('budget-bar').value = v.turns;
   $('run-mode').textContent = scripted ? 'SCRIPTED · NO INFERENCE' : v.model;
   $('scripted-check-note').hidden = !scripted;
+  $('view-run').hidden = v.id !== submittedRunId;
+  renderFinalCheckSummary(v);
   renderDiagnostics(v);renderContext(v);$('plan').replaceChildren(...(v.plan.length?v.plan.map(s=>node('li',s)):[node('li','Waiting for the agent’s plan.','muted')]));$('events').replaceChildren(...v.events.map(e=>{const li=node('li');li.append(node('span',e.text),node('small','#'+String(e.index).padStart(2,'0')+' · '+e.kind.replaceAll('_',' ')));return li;}));$('activity-empty').hidden=v.events.length>0;$('diff').textContent=v.patch||'The patch will appear after the task finishes.';
   $('checks').replaceChildren(...v.checks.map(c=>{const card=node('section',undefined,'check-card');const heading=node('div',undefined,'check-heading');heading.append(node('strong',c.label),node('span',c.exit_code===0?'PASS':'FAIL','state-pill '+(c.exit_code===0?'good':'bad')));card.append(heading,node('p',(c.tests_ran||0)+' tests · exit '+c.exit_code+(c.timed_out?' · timed out':''),'muted'),node('pre',c.output||'No output','code-view'));return card;}));
   $('result-hash').textContent=v.result_sha256||'Pending';$('patch-hash').textContent=v.patch_sha256||'Pending';const ready=v.state==='REVIEW_READY'&&Boolean(v.result_sha256)&&!v.pending_events;$('accept').disabled=!ready||busy;$('reject').disabled=!ready||busy;
   if(changed)$('review-note').value=v.review?v.review.note:'';
   const accepted=v.review&&v.review.verdict==='accepted'&&v.review.result_sha256===v.result_sha256&&v.review.patch_sha256===v.patch_sha256;$('export').disabled=!ready||!accepted||busy;renderWorkspace(v,ready,accepted);$('review-status').textContent=v.review?'Review '+v.review.verdict+'. '+(accepted?'Export is ready. Source has not been changed.':'Export remains unavailable.'):'Available after a completed task and an accepted review.';setAdmission(v.admission_block);
 }
-async function refresh(){if(polling||readOnlyPanelActive())return;polling=true;let finish;normalRefreshInFlight=new Promise(resolve=>{finish=resolve;});try{const rows=await api('/api/history');if(readOnlyPanelActive())return;if(!initialized){selected=rows.length?rows[0].id:null;initialized=true;}renderHistory(rows);if(selected){const run=await api('/api/run/'+selected);if(readOnlyPanelActive())return;renderRun(run);}else{$('run-panel').hidden=true;$('welcome').hidden=false;const cfg=await api('/api/config');if(readOnlyPanelActive())return;setAdmission(cfg.admission_block);}}catch(error){showError(error);}finally{polling=false;finish();}}
+async function refresh(){if(polling||readOnlyPanelActive())return;polling=true;let finish;normalRefreshInFlight=new Promise(resolve=>{finish=resolve;});try{const rows=await api('/api/history');if(readOnlyPanelActive())return;if(!initialized){selected=rows.length?rows[0].id:null;initialized=true;}renderHistory(rows);if(selected){const id=selected;const run=await api('/api/run/'+id);if(readOnlyPanelActive()||selected!==id)return;renderRun(run);}else{$('run-panel').hidden=true;$('welcome').hidden=false;const cfg=await api('/api/config');if(readOnlyPanelActive())return;setAdmission(cfg.admission_block);}}catch(error){showError(error);}finally{polling=false;finish();}}
 async function submitReview(verdict){if(!current)return;clearError();busy=true;invalidateBundle('Review changed. Preview the accepted artifact again.');setBundleControls();try{await api('/api/review',{id:current.id,result_sha256:current.result_sha256,patch_sha256:current.patch_sha256,verdict,note:$('review-note').value});await refresh();}catch(error){showError(error);}finally{busy=false;if(current)renderRun(current);}}
-$('task-form').addEventListener('submit',async event=>{event.preventDefault();if(taskPresetBusy||runHistoryBusy)return;clearError();busy=true;setAdmission(null);try{const value=await api('/api/start',{project:$('project').value,model:$('model').value,goal:$('goal').value});selected=value.id;current=null;await refresh();}catch(error){showError(error);}finally{busy=false;await refresh();}});
-$('new-task').addEventListener('click',()=>{invalidateBundle();selected=null;current=null;setBundleControls();clearError();$('run-panel').hidden=true;$('welcome').hidden=false;$('goal').focus();refresh();});
+$('task-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (busy || taskPresetBusy || runHistoryBusy) return;
+  clearError();
+  busy = true;
+  submittedRunId = null;
+  $('view-run').hidden = true;
+  setAdmission(null);
+  try {
+    const value = await api('/api/start', {
+      project: $('project').value,
+      model: $('model').value,
+      goal: $('goal').value
+    });
+    submittedRunId = value.id;
+    selected = value.id;
+    current = null;
+    await refresh();
+  } catch (error) {
+    showError(error);
+  } finally {
+    busy = false;
+    await refresh();
+  }
+});
+$('new-task').addEventListener('click',()=>{invalidateBundle();selected=null;current=null;submittedRunId=null;$('view-run').hidden=true;setBundleControls();clearError();$('run-panel').hidden=true;$('welcome').hidden=false;$('goal').focus();refresh();});
 $('project').addEventListener('change',projectChanged);$('model').addEventListener('change',modelChanged);
 $('stop').addEventListener('click',async()=>{if(!current)return;clearError();try{await api('/api/stop',{id:current.id});await refresh();}catch(error){showError(error);}});
 $('accept').addEventListener('click',()=>submitReview('accepted'));$('reject').addEventListener('click',()=>submitReview('rejected'));

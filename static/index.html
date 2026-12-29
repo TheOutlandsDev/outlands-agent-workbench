@@ -213,7 +213,13 @@
         <label class="goal-label">Task<textarea id="goal" maxlength="2000" rows="3" required placeholder="Describe the change and how to check it."></textarea></label>
         <p id="scripted-task-hint" class="small muted" hidden>The demo fills in this read-only task. Click <strong>Run task</strong> to start the scripted exercise.</p>
         <div class="scope"><span class="section-label">SELECTED FILES</span><div id="scope-files"></div></div>
-        <div class="composer-bottom"><p id="scope-note" class="muted">Tests are protected. Edits stay in a private copy.</p><button id="start" class="primary" type="submit">Run task <span aria-hidden="true">↗</span></button></div>
+        <div class="composer-bottom">
+          <p id="scope-note" class="muted">Tests are protected. Edits stay in a private copy.</p>
+          <div class="task-submit-actions">
+            <button id="start" class="primary" type="submit">Run task <span aria-hidden="true">↗</span></button>
+            <a id="view-run" href="#run-title" hidden>View run <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
       </form>
       <section id="task-preset-section" class="task-preset-section" aria-labelledby="task-preset-title">
         <div class="pane-heading"><h3 id="task-preset-title">Named task presets</h3><button id="task-preset-refresh" type="button" class="secondary" disabled>Refresh private presets</button></div>
@@ -258,7 +264,7 @@
       <section class="revision-history" aria-labelledby="revision-history-title"><div class="pane-heading"><h3 id="revision-history-title">Recent task revisions</h3><span id="revision-history-limit" class="muted">Read-only history</span></div><div id="revision-history"><p class="muted">Open refresh to load revision history.</p></div><p id="revision-history-truncated" class="context-notice" hidden>Revision history is incomplete. Only the recent saved revisions are shown.</p></section>
     </section>
     <section id="run-panel" class="run-panel panel" aria-labelledby="run-title" hidden>
-      <div class="run-heading"><div><div class="eyebrow" id="run-project"></div><h2 id="run-title">Task</h2><div id="run-meta" class="muted"></div></div><div class="run-actions"><span id="run-state" class="state-pill">Ready</span><button id="stop" class="danger" disabled>Stop task</button></div></div>
+      <div class="run-heading"><div><div class="eyebrow" id="run-project"></div><h2 id="run-title" tabindex="-1">Task</h2><div id="run-meta" class="muted"></div></div><div class="run-actions"><span id="run-state" class="state-pill">Ready</span><button id="stop" class="danger" disabled>Stop task</button></div></div>
       <div class="budget"><div><span id="budget-label">0 / 10 model turns</span><span id="run-mode"></span></div><progress id="budget-bar" max="10" value="0"></progress></div>
       <section class="diagnostics-summary" aria-labelledby="diagnostics-summary-title"><div class="diagnostics-summary-heading"><h3 id="diagnostics-summary-title">Run diagnostics</h3><span id="diagnostics-summary-state" class="state-pill">Not recorded</span></div><p id="diagnostics-summary-text" class="muted">Diagnostics are not recorded for this run.</p></section>
       <div class="tabs" role="tablist" aria-label="Run details">
@@ -276,6 +282,13 @@
       <div id="checks-pane" class="pane" role="tabpanel" aria-labelledby="checks-tab" hidden>
         <h3>Observed checks</h3>
         <p class="muted">Baseline failures stay visible. Final checks run independently of the agent’s summary.</p>
+        <section class="check-card final-check-summary" aria-labelledby="final-check-title">
+          <div class="check-heading">
+            <h4 id="final-check-title">Independent final checks</h4>
+            <span id="final-check-status" class="state-pill">Not recorded</span>
+          </div>
+          <p id="final-check-detail" class="muted" hidden></p>
+        </section>
         <p id="scripted-check-note" class="muted" hidden>The scripted demo's baseline is expected to show <strong>FAIL</strong>. Look for <strong>PASS</strong> under <strong>Independent final checks</strong> to verify the fix.</p>
         <div id="checks"></div>
       </div>
