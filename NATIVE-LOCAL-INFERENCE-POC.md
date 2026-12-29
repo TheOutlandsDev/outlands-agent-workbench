@@ -1,6 +1,6 @@
 # Native Desktop local inference — proof-of-concept log
 
-**Checkpoint: December 28, 2026 (UTC).** Independent Outlands lab experiment, companion to the Agent Workbench. This document describes a separate prototype; it is not a feature of the existing Workbench browser runtime or an official OpenAI integration. Deployment on a new cluster is not yet qualified.
+**Checkpoint: December 29, 2026 (UTC).** Independent Outlands lab experiment, companion to the Agent Workbench. This document describes a separate prototype; it is not a feature of the existing Workbench browser runtime or an official OpenAI integration. Deployment on a new cluster is not yet qualified.
 
 ## Goal
 
@@ -40,6 +40,7 @@ Workers independently schedule requests. Do not treat GPU memory on different ho
 | Dec 28 | Offline two-worker selection and Kubernetes zero-replica pilot fixtures exercised safe config, bounded busy handling and an isolated synthetic native history. | Multi-worker live inference, GPU allocation, failover, and an in-place tool route from an existing GPT conversation are not accepted yet. |
 | Dec 28 | Owner-side preflight exposed a real deployment difference: the worker agent and embedded containerd can use the same versioned executable. A GPU was also excluded by the device plugin following a driver-class event. | Root cause is not assumed; preserve the existing workload and correct the read-only preflight before activation. |
 | Dec 28, 21:53 | Actual owner-side CRI and storage preflight verified an active containerd CRI v1 socket, a healthy registered accelerator and sufficient free space on the reported image and model filesystems. Namespace, low-priority class and local persistent volume passed strict server-side dry-run. | No cluster objects were persisted, images or models pulled, or inference executed. Namespaced admission, actual device allocation and native end-to-end worker route remain pending. |
+| Dec 29, 00:15 | An operator-side cache-only integrity check verified the existing model manifest and every model blob, plus both pinned OCI image manifests, configs and layers. Image and model filesystem reserves passed. The dedicated restricted namespace exists; the zero-replica Deployment and supporting objects passed strict server dry-run. | Asset staging and admission rehearsal only. No managed inference Pods, device assignment, model residency or live multi-worker route verified. |
 
 A separate explicitly authorized synthetic API patch-draft experiment demonstrated that a proposed patch could pass `git apply --check` without being applied. That API experiment is not the local inference path, and is deliberately kept distinct from it.
 
