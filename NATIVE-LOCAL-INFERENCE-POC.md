@@ -71,6 +71,13 @@ Workers independently schedule requests. Do not treat GPU memory on different ho
 
 A separate explicitly authorized synthetic API patch-draft experiment demonstrated that a proposed patch could pass `git apply --check` without being applied. That API experiment is not the local inference path, and is deliberately kept distinct from it.
 
+### Dec 29 — local task accounting and orchestration design
+
+- The operator accepted a private owner-only metrics view, separate from ordinary cluster viewer access. Local request counts and token samples retain their measurement scope; missing tokens are not zero. A manually imported gateway observation is not an automated feed or an estimate of hosted savings.
+- A disposable, offline identity test passed distinct writer/reader permissions, atomic aggregate replacement, stale invocation handling, and cleanup. A read-only live observation then confirmed distinct service identities. The attempted automatic aggregate export did not become ready after an approved gateway-only maintenance window. The operator restored the verified baseline, and the controller was never switched. The original inference path remained available; automatic export is still unverified. These are useful negative acceptance results, not a production rollout claim.
+- One explicitly selected genuine text task completed using an existing local inference route (`qwen2.5:7b-instruct`), with 253 reported input and 83 output tokens. An earlier attempt from a restricted execution session held; no charged fallback occurred. The successful response preserved the core facts and attribution but missed requested structure and important evidence, so it required rework. No matching hosted measurement or cost-saving claim is made. Real task contents and user-specific profile data are intentionally omitted.
+- **Next design:** a single human-facing orchestration interface, an explicit model registry and bounded specialist task interfaces. Separate deterministic policy from model proposals: exact selected input, profile revision, approved route, deadline, result/receipt correlation, busy or unavailable HOLD, no silent charged fallback, and human review of external-facing work. The larger orchestrator model and multi-worker concurrency remain unqualified; measure hardware residency and task quality before selection. Existing native hosted histories are not switched in place. Future portable source will use synthetic fixtures; no private deployment artifacts or data are published.
+
 ## Portable POC acceptance plan
 
 The following is a reproducible **test plan**, not a copy of the private host installer. Use invented prompts, isolated workspaces and an operator-owned test model.
