@@ -93,7 +93,7 @@ def _clip(value):
 def _row(cleaned, query, match_fields):
     label, label_truncated = _clip(cleaned["project_name"])
     goal, goal_truncated = _clip(cleaned["goal"])
-    if goal_truncated and query and "goal" in match_fields:
+    if goal_truncated and query and "goal" in match_fields and query not in goal.removesuffix("…"):
         # Search examined the complete valid goal before display clipping. Keep
         # its complete matching literal visible, including a late-only match.
         goal = "…" + query + "…"
