@@ -10,46 +10,42 @@ their own evidence.
 
 ## Workflow and acceptance
 
-| Stage | Evidence to inspect |
-| --- | --- |
-| Scope | The selected project, file allowlist, task, and execution mode |
-| Run | The recorded outcome and fixed checks in the private copy |
-| Inspect | The diff, check results, and any refusal or uncertain completion |
-| Review and export | The recorded verdict and, after acceptance, the exact downloadable patch |
+1. **Scope** — Check the selected project, file allowlist, task, and execution mode.
+2. **Run** — Check the outcome and fixed checks in the private copy.
+3. **Inspect** — Read the diff, check results, and any refusal or uncertain completion.
+4. **Review and export** — Record the verdict. Acceptance unlocks the exact patch for download.
 
 The [scripted arithmetic exercise](../README.md#start-with-the-invented-demo)
-is the quickest walkthrough. Its expected baseline is one of four checks
-passing. The corrected private copy is expected to pass all four checks.
-These expectations describe the invented fixture. The original project is
+uses an invented fixture. It expects one of four checks to pass on the baseline
+and all four to pass in the corrected private copy. The original project is
 preserved and adoption is a separate manual step.
 
 ## Recorded preflight validation
 
-![November 14, 2026 UTC v0.31 results. 72 fake-only methods passed: 9 launcher, 28 HTTP and CLI preflight, and 35 supervisor and worker methods. All 11 owned children were reaped: one historical counterexample, eight candidate expiries, and two candidate normal exits.](visuals/preflight-validation.png)
+**v0.31 · November 14, 2026 UTC**
 
-| Evidence set | Recorded result | Scope |
-| --- | --- | --- |
-| Focused fake-only unit methods | 72 passed: 9 launcher, 28 HTTP and CLI, 35 supervisor and worker | In-process fakes with external operations blocked |
-| Owned Python children | 11 reaped: 1 historical counterexample and 10 candidate cases | Synthetic HTTP objects and shortened work and reap budgets |
-| Candidate outcomes | 8 deadline expiries and 2 normal exits | One normal success and one normal refusal. Two earlier refusal reasons survived deadline cleanup and are included within the eight expiries. |
+- **72 fake-only unit methods passed.** The suite covered 9 launcher, 28 HTTP and CLI, and 35 supervisor and worker cases. Its guard blocked external operations.
+- **11 of 11 owned Python children were reaped.** The harness used synthetic HTTP objects and shortened work and reap budgets. It covered one historical counterexample, eight candidate deadline expiries, and two candidate normal exits.
 
-These are dated v0.31 observations. The child harness exercised real process
-handling with fake HTTP objects. Live transport, inference quality, and
-production latency remain outside that test scope. [Recorded qualification](../VALIDATION.md#bounded-preflight-deadlines---offline-qualification)
+![Recorded v0.31 preflight counts for fake-only tests and the owned-child harness.](visuals/preflight-validation.png)
+
+The two normal exits were one success and one refusal. Two earlier refusal
+reasons survived cleanup during the eight expiries. Live transport, inference
+quality, and production latency remain outside this test scope. [Recorded qualification](../VALIDATION.md#bounded-preflight-deadlines---offline-qualification)
 
 ## Fictional hosted-usage comparison
 
-![Fictional hosted tokens for one exact-answer task: hosted-only 1,000, hosted with local helper 1,300, and direct local zero.](visuals/fictional-hosted-tokens.png)
+**Illustrative hosted tokens for one invented task**
 
-| Example mode | Hosted tokens | Result in the fictional example |
-| --- | ---: | --- |
-| Hosted-only | 1,000 | All three fields passed |
-| Hosted with a local helper | 1,300 | All three fields passed after fallback |
-| Direct local | 0 | All three fields passed without hosted follow-up |
+- **1,000** for hosted-only.
+- **1,300** for hosted with a local helper and fallback.
+- **0** for direct local with no hosted follow-up.
 
-The invented example makes one distinction measurable. The helper arm used
-300 additional hosted tokens, and the direct-local arm avoided one hosted turn.
-For a real comparison, freeze the same inputs and checks, then measure final
+![Fictional hosted tokens by mode: 1,000 hosted-only, 1,300 with a helper, and 0 for direct local.](visuals/fictional-hosted-tokens.png)
+
+All three modes passed the same three field checks in this example. The helper
+arm used 300 additional hosted tokens, and the direct-local arm avoided one hosted
+turn. For a real comparison, freeze the same inputs and checks, then measure final
 quality, hosted usage including fallback, formatting repairs, and wall time.
 Keep actual usage and billing evidence with the test owner. [Public Blueprint method](https://github.com/TheOutlandsDev/outlands-private-workspace-blueprint/blob/ee7ade63dd9da26fa0b8dd67d4003bfd0efdb4af/docs/09-ai-workbench.md#measure-whether-local-inference-saves-hosted-work)
 
@@ -73,14 +69,9 @@ alongside managed cluster checks that are still pending. [Prototype diagram and 
 
 ## Related public upstream work
 
-These examples credit the published OpenAI repository contributors and identify
-the testing practice relevant to the Workbench.
-
-| Public contribution | TheOutlandsDev’s role | Workbench practice |
-| --- | --- | --- |
-| Codex CLI piped input | Independently verified four stdin cases on a Linux prerelease using a loopback mock. [Public verification](https://github.com/openai/codex/issues/60999#issuecomment-7710820002) | Verify the user's input reaches the intended execution path with fixed markers. |
-| Cookbook Markdown fences | Checked longer fences. Justin Beckwith authored the merged CRLF regression tests. [Merged PR #3714](https://github.com/openai/openai-cookbook/pull/3714) | Evaluate structure and field correctness separately. |
-| Cookbook tool-call attribution | Verified and proposed an overlapping same-name tool case. YourWisemaker added the regression. [Maintainer acknowledgment](https://github.com/openai/openai-cookbook/pull/3610#issuecomment-8042277934) | Tie outcomes to exact calls and keep errors visible in the run summary. |
+- **Codex CLI piped input.** TheOutlandsDev independently verified four stdin cases on a Linux prerelease using a loopback mock. Use fixed markers to verify inputs reach the intended path. [Public verification](https://github.com/openai/codex/issues/60999#issuecomment-7710820002)
+- **Cookbook Markdown fences.** TheOutlandsDev checked longer fences. Justin Beckwith authored the merged CRLF regression tests. Score structure and field accuracy independently. [Merged PR #3714](https://github.com/openai/openai-cookbook/pull/3714)
+- **Cookbook tool-call attribution.** TheOutlandsDev verified and proposed an overlapping same-name call case. YourWisemaker added the regression. Tie each outcome to its exact call and keep errors visible. [Maintainer acknowledgment](https://github.com/openai/openai-cookbook/pull/3610#issuecomment-8042277934)
 
 The Workbench documentation uses public outcomes and fictional examples.
 Private prompts, project data, system addresses, and operational receipts are

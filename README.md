@@ -12,30 +12,22 @@ application with a scripted demo and an optional Ollama path.
 
 ## Pick a path
 
-| If you want to… | Start here |
-| --- | --- |
-| See the review workflow without inference | [Invented scripted demo](#start-with-the-invented-demo) |
-| Launch or configure a private workspace | [Requirements](#requirements) and [daily launch](#daily-launch) |
-| Use an installed local model | [Ollama setup and boundaries](#use-an-installed-local-model) |
-| Compare or inspect saved work | [Saved run review](#review-one-saved-run) and [run comparison](#compare-saved-runs) |
-| Investigate explicit local inference in native Codex Desktop | [Separate prototype](NATIVE-LOCAL-INFERENCE-POC.md) |
+- [Scripted demo](#start-with-the-invented-demo) for the patch review workflow without inference.
+- [Requirements](#requirements) and [daily launch](#daily-launch) for a private workspace.
+- [Ollama setup and boundaries](#use-an-installed-local-model) for an installed local model.
+- [Saved run review](#review-one-saved-run) and [run comparison](#compare-saved-runs) for past work.
+- [Separate Desktop prototype](NATIVE-LOCAL-INFERENCE-POC.md) for explicit local inference in native Codex Desktop.
 
 ## Latest qualification
 
-Version 0.31 adds a **10-second overall work budget** to optional model
-metadata preflight, plus a separate **1-second owned-child stop and reap
-budget**. These are application bounds under normal OS operation. The
-[validation record](VALIDATION.md#deadline-contract-and-limits) describes
-the process and timing limits.
+- **72 fake-only unit methods passed.**
+- **11 of 11 owned Python children reaped**, including one historical counterexample.
+- **10-second preflight work budget** and **1-second stop-and-reap budget** under normal OS operation.
 
-| Evidence | Recorded result |
-| --- | --- |
-| Focused fake-only unit methods | 72 passed |
-| Owned Python children using synthetic HTTP objects | 11 of 11 reaped, including one historical counterexample |
-| v0.31 live HTTP transport and model inference | Unqualified by this test suite |
-
-See the [scope and measurements](docs/EVIDENCE.md) and
-[origins and licensing](ORIGINS.md).
+These are v0.31 offline results. Live HTTP transport and model inference
+require separate qualification. [Evidence and charts](docs/EVIDENCE.md) ·
+[Deadline contract](VALIDATION.md#deadline-contract-and-limits) ·
+[Origins and licensing](ORIGINS.md)
 
 ## Requirements
 
