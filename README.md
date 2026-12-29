@@ -93,10 +93,14 @@ Open the `http://127.0.0.1:PORT` address printed in the terminal. The default po
 is chosen by the OS; `--port 8765` requests a fixed port. Keep the terminal open.
 Stop the foreground server with Ctrl+C.
 
-1. Choose **Arithmetic demo** and **Scripted exercise · no inference**.
-2. Submit the unchanged task. Follow Activity, then inspect Diff and Checks.
-3. The baseline runs four tests with three failures; the corrected private copy has four
-   passing tests. The original deliberately broken `calculator.py` stays intact.
+1. Confirm **Arithmetic demo** and **Scripted exercise · no inference**.
+   A fresh demo preselects both and fills in the read-only **Task**.
+2. Click **Run task**. Scroll to the run panel to see **Activity**. When the run
+   shows **Ready for review**, open **Diff** and **Checks**.
+3. Expect **Baseline checks · unit** to show **FAIL**. Three of the four tests
+   fail on the deliberately broken baseline. Look for **PASS** on
+   **Independent final checks · unit**, with all four tests passing in the
+   corrected copy. The original `calculator.py` stays intact.
 4. In Review & export, record a note and accept or reject the exact patch.
    An accepted review unlocks **Download reviewed patch**.
 5. Optionally create a Git review workspace to apply and recheck the accepted

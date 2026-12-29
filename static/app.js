@@ -164,10 +164,32 @@ async function api(path,body){const options={headers:{'X-Workbench-Token':token}
 function readOnlyPanelActive(){return runHistoryBusy||taskPresetBusy||comparisonOpen||comparisonOpening||readinessOpen||readinessOpening||bundleOpen||bundleOpening||projectCheckOpen||projectCheckOpening||snapshotProjectOpen||snapshotProjectOpening||snapshotWorkspaceOpen||snapshotWorkspaceOpening||bundleWorkspaceOpen||bundleWorkspaceOpening;}
 function stateClass(state){return state==='REVIEW_READY'?'good':['FAILED','REFUSED','UNCERTAIN','INTERRUPTED','RECOVERY_REQUIRED'].includes(state)?'bad':'';}
 function projectChanged(){const p=configuration.projects.find(p=>p.id===$('project').value);if(!p)return;const demo=$('model').querySelector('option[value="scripted-demo"]');demo.disabled=!p.scripted_available;if(demo.disabled&&$('model').value==='scripted-demo')$('model').value=configuration.models[0]||'';$('goal').value=p.goal;const files=$('scope-files');files.replaceChildren(...p.files.map(name=>node('span',name+(p.editable.includes(name)?' · editable':' · protected'),'file-chip'+(p.editable.includes(name)?' editable':''))));$('scope-note').textContent=p.checks.length+' named check'+(p.checks.length===1?'':'s')+' · Edits stay in a private copy';modelChanged();resetProjectRefresh(p);}
-function modelChanged(){$('goal').readOnly=$('model').value==='scripted-demo';if($('goal').readOnly){const p=configuration.projects.find(p=>p.id===$('project').value);if(p)$('goal').value=p.goal;}invalidateTaskPresets('Project or model changed. Refresh private presets explicitly.');setTaskPresetControls();}
+function modelChanged() {
+  const scripted = $('model').value === 'scripted-demo';
+  const goal = $('goal');
+  goal.readOnly = scripted;
+  $('scripted-task-hint').hidden = !scripted;
+  if (scripted) {
+    goal.setAttribute('aria-describedby', 'scripted-task-hint');
+    const project = configuration.projects.find(p => p.id === $('project').value);
+    if (project) goal.value = project.goal;
+  } else {
+    goal.removeAttribute('aria-describedby');
+  }
+  invalidateTaskPresets('Project or model changed. Refresh private presets explicitly.');
+  setTaskPresetControls();
+}
 function setAdmission(reason){const blocked=Boolean(reason);if(blocked&&admissionReason!==reason)invalidateProjectRefresh();admissionReason=reason||null;$('admission').hidden=!blocked;$('admission').textContent=reason?(errors[reason]||reason.replaceAll('_',' ').toLowerCase()):'';for(const id of ['start','project','model','goal'])$(id).disabled=blocked||busy||projectRefreshBusy||taskPresetBusy||runHistoryBusy||(id==='start'&&!$('model').value);setProjectRefreshControls();setComparisonControls();}
 function renderHistory(rows){$('history-count').textContent=String(rows.length);if(!rows.length){$('history').replaceChildren(node('p','Your runs will appear here.','empty-small'));return;}$('history').replaceChildren(...rows.map(row=>{const b=node('button',undefined,'history-item'+(row.id===selected?' selected':''));b.append(node('strong',row.project_name),node('small',(friendly[row.state]||row.state)+' · '+row.id.slice(0,6)));b.addEventListener('click',()=>{invalidateBundle('Run selection changed. Close this panel and preview the selected accepted run.');selected=row.id;current=null;setBundleControls();refresh();});return b;}));}
-function renderRun(v){const changed=!current||current.id!==v.id;if(bundleRunKey(current)!==bundleRunKey(v))invalidateBundle('Run, review or result changed. Preview the accepted artifact again.');current=v;$('welcome').hidden=true;$('run-panel').hidden=false;$('run-project').textContent=v.project_name.toUpperCase();$('run-title').textContent='Task '+v.id.slice(0,8);$('run-meta').textContent=v.goal;$('run-state').textContent=friendly[v.state]||v.state;$('run-state').className='state-pill '+stateClass(v.state);$('stop').disabled=!['RUNNING','STOP_REQUESTED'].includes(v.state)||v.state==='STOP_REQUESTED';$('budget-label').textContent=v.turns+' / '+v.max_turns+' model turns';$('budget-bar').max=v.max_turns;$('budget-bar').value=v.turns;$('run-mode').textContent=v.backend==='scripted-demo'?'SCRIPTED · NO INFERENCE':v.model;renderDiagnostics(v);renderContext(v);$('plan').replaceChildren(...(v.plan.length?v.plan.map(s=>node('li',s)):[node('li','Waiting for the agent’s plan.','muted')]));$('events').replaceChildren(...v.events.map(e=>{const li=node('li');li.append(node('span',e.text),node('small','#'+String(e.index).padStart(2,'0')+' · '+e.kind.replaceAll('_',' ')));return li;}));$('activity-empty').hidden=v.events.length>0;$('diff').textContent=v.patch||'The patch will appear after the task finishes.';
+function renderRun(v){const changed=!current||current.id!==v.id;if(bundleRunKey(current)!==bundleRunKey(v))invalidateBundle('Run, review or result changed. Preview the accepted artifact again.');current=v;$('welcome').hidden=true;$('run-panel').hidden=false;$('run-project').textContent=v.project_name.toUpperCase();$('run-title').textContent='Task '+v.id.slice(0,8);$('run-meta').textContent=v.goal;$('run-state').textContent=friendly[v.state]||v.state;$('run-state').className='state-pill '+stateClass(v.state);$('stop').disabled=!['RUNNING','STOP_REQUESTED'].includes(v.state)||v.state==='STOP_REQUESTED';
+  const scripted = v.backend === 'scripted-demo';
+  const progress = v.turns + ' / ' + v.max_turns;
+  $('budget-label').textContent = scripted ? 'Scripted steps: ' + progress : progress + ' model turns';
+  $('budget-bar').max = v.max_turns;
+  $('budget-bar').value = v.turns;
+  $('run-mode').textContent = scripted ? 'SCRIPTED · NO INFERENCE' : v.model;
+  $('scripted-check-note').hidden = !scripted;
+  renderDiagnostics(v);renderContext(v);$('plan').replaceChildren(...(v.plan.length?v.plan.map(s=>node('li',s)):[node('li','Waiting for the agent’s plan.','muted')]));$('events').replaceChildren(...v.events.map(e=>{const li=node('li');li.append(node('span',e.text),node('small','#'+String(e.index).padStart(2,'0')+' · '+e.kind.replaceAll('_',' ')));return li;}));$('activity-empty').hidden=v.events.length>0;$('diff').textContent=v.patch||'The patch will appear after the task finishes.';
   $('checks').replaceChildren(...v.checks.map(c=>{const card=node('section',undefined,'check-card');const heading=node('div',undefined,'check-heading');heading.append(node('strong',c.label),node('span',c.exit_code===0?'PASS':'FAIL','state-pill '+(c.exit_code===0?'good':'bad')));card.append(heading,node('p',(c.tests_ran||0)+' tests · exit '+c.exit_code+(c.timed_out?' · timed out':''),'muted'),node('pre',c.output||'No output','code-view'));return card;}));
   $('result-hash').textContent=v.result_sha256||'Pending';$('patch-hash').textContent=v.patch_sha256||'Pending';const ready=v.state==='REVIEW_READY'&&Boolean(v.result_sha256)&&!v.pending_events;$('accept').disabled=!ready||busy;$('reject').disabled=!ready||busy;
   if(changed)$('review-note').value=v.review?v.review.note:'';
